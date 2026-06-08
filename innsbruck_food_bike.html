@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Plan de Negocio — Bici Tortilla & Cheesecake · Innsbruck</title>
+<style>
+  :root {
+    --bg: #0f1117;
+    --surface: #1a1d27;
+    --surface2: #22263a;
+    --border: #2e3352;
+    --accent: #e85d26;
+    --accent2: #f5a623;
+    --accent3: #3ecf8e;
+    --red: #e05252;
+    --blue: #5b8dee;
+    --text: #e8eaf0;
+    --muted: #7b82a0;
+    --green: #3ecf8e;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: 'Segoe UI', system-ui, sans-serif; min-height: 100vh; }
+
+  /* HEADER */
+  .header {
+    background: linear-gradient(135deg, #1a1d27 0%, #0f1117 100%);
+    border-bottom: 2px solid var(--accent);
+    padding: 28px 32px 20px;
+  }
+  .header h1 { font-size: 1.6rem; font-weight: 700; color: var(--text); }
+  .header h1 span { color: var(--accent); }
+  .header p { color: var(--muted); font-size: 0.85rem; margin-top: 4px; }
+
+  /* NAV TABS */
+  .tabs { display: flex; gap: 4px; padding: 16px 32px 0; background: var(--surface); border-bottom: 1px solid var(--border); }
+  .tab { padding: 10px 20px; border-radius: 8px 8px 0 0; font-size: 0.82rem; font-weight: 600; cursor: pointer; border: 1px solid transparent; border-bottom: none; color: var(--muted); transition: all 0.2s; }
+  .tab:hover { color: var(--text); background: var(--surface2); }
+  .tab.active { background: var(--bg); color: var(--accent); border-color: var(--border); border-bottom-color: var(--bg); }
+
+  /* CONTENT PANELS */
+  .panel { display: none; padding: 28px 32px; }
+  .panel.active { display: block; }
+
+  /* SECTION HEADERS */
+  .section-title { font-size: 1.05rem; font-weight: 700; color: var(--text); margin-bottom: 16px; display: flex; align-items: center; gap: 8px; }
+  .section-title::before { content: ''; display: inline-block; width: 4px; height: 18px; background: var(--accent); border-radius: 2px; }
+
+  /* CHECKLIST */
+  .checklist { display: flex; flex-direction: column; gap: 10px; }
+  .check-item {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 16px;
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    cursor: pointer;
+    transition: border-color 0.2s, background 0.2s;
+  }
+  .check-item:hover { border-color: var(--accent); }
+  .check-item.done { border-color: var(--green); background: rgba(62,207,142,0.05); }
+  .check-item.done .check-box { background: var(--green); border-color: var(--green); }
+  .check-item.done .check-box::after { content: '✓'; color: #0f1117; font-weight: 800; font-size: 0.8rem; }
+  .check-box {
+    width: 22px; height: 22px; border-radius: 6px; border: 2px solid var(--border);
+    flex-shrink: 0; display: flex; align-items: center; justify-content: center;
+    margin-top: 1px; transition: all 0.2s;
+  }
+  .check-content { flex: 1; }
+  .check-title { font-weight: 600; font-size: 0.92rem; color: var(--text); }
+  .check-de { font-size: 0.78rem; color: var(--accent2); font-style: italic; margin-top: 2px; }
+  .check-desc { font-size: 0.8rem; color: var(--muted); margin-top: 5px; line-height: 1.4; }
+  .check-tag {
+    font-size: 0.68rem; padding: 2px 8px; border-radius: 20px; font-weight: 600;
+    margin-left: auto; flex-shrink: 0; margin-top: 2px;
+  }
+  .tag-obligatorio { background: rgba(232,93,38,0.2); color: var(--accent); }
+  .tag-recomendado { background: rgba(91,141,238,0.2); color: var(--blue); }
+  .tag-once { background: rgba(245,166,35,0.2); color: var(--accent2); }
+
+  /* PROGRESS BAR */
+  .progress-wrap { background: var(--surface); border-radius: 10px; padding: 14px 18px; margin-bottom: 20px; display: flex; align-items: center; gap: 16px; border: 1px solid var(--border); }
+  .progress-bar-bg { flex: 1; height: 8px; background: var(--surface2); border-radius: 4px; overflow: hidden; }
+  .progress-bar-fill { height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent2)); border-radius: 4px; transition: width 0.4s; }
+  .progress-label { font-size: 0.8rem; color: var(--muted); white-space: nowrap; }
+  .progress-count { font-size: 1.1rem; font-weight: 700; color: var(--green); min-width: 40px; text-align: right; }
+
+  /* GRID CARDS */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+  .card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 18px;
+  }
+  .card-title { font-size: 0.8rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 8px; }
+  .card-value { font-size: 1.6rem; font-weight: 700; }
+  .card-sub { font-size: 0.75rem; color: var(--muted); margin-top: 4px; }
+  .card.green { border-color: rgba(62,207,142,0.3); }
+  .card.green .card-value { color: var(--green); }
+  .card.orange { border-color: rgba(232,93,38,0.3); }
+  .card.orange .card-value { color: var(--accent); }
+  .card.yellow { border-color: rgba(245,166,35,0.3); }
+  .card.yellow .card-value { color: var(--accent2); }
+  .card.blue { border-color: rgba(91,141,238,0.3); }
+  .card.blue .card-value { color: var(--blue); }
+
+  /* SCENARIO TABS */
+  .scenario-tabs { display: flex; gap: 8px; margin-bottom: 20px; }
+  .stab {
+    flex: 1; padding: 10px; border-radius: 8px; border: 2px solid var(--border);
+    text-align: center; cursor: pointer; transition: all 0.2s; font-weight: 600; font-size: 0.85rem;
+  }
+  .stab:hover { border-color: var(--muted); }
+  .stab.bajista { color: var(--red); }
+  .stab.bajista.active { border-color: var(--red); background: rgba(224,82,82,0.1); }
+  .stab.medio { color: var(--accent2); }
+  .stab.medio.active { border-color: var(--accent2); background: rgba(245,166,35,0.1); }
+  .stab.alcista { color: var(--green); }
+  .stab.alcista.active { border-color: var(--green); background: rgba(62,207,142,0.1); }
+
+  /* TABLE */
+  table { width: 100%; border-collapse: collapse; font-size: 0.83rem; }
+  th { background: var(--surface2); color: var(--muted); text-align: left; padding: 10px 14px; font-weight: 600; font-size: 0.75rem; text-transform: uppercase; }
+  td { padding: 9px 14px; border-bottom: 1px solid var(--border); color: var(--text); }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: rgba(255,255,255,0.02); }
+  .td-positive { color: var(--green); font-weight: 600; }
+  .td-negative { color: var(--red); font-weight: 600; }
+  .td-neutral { color: var(--accent2); font-weight: 600; }
+  .td-bold { font-weight: 700; font-size: 0.92rem; }
+  .td-sub { color: var(--muted); font-size: 0.75rem; }
+
+  .table-wrap { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; margin-bottom: 20px; }
+
+  /* CAPACITY VIS */
+  .capacity-box { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 20px; margin-bottom: 20px; }
+  .bike-visual { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+  .unit { width: 28px; height: 28px; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 0.7rem; font-weight: 700; }
+  .unit.tort { background: rgba(232,93,38,0.25); color: var(--accent); border: 1px solid rgba(232,93,38,0.4); }
+  .unit.cake { background: rgba(245,166,35,0.25); color: var(--accent2); border: 1px solid rgba(245,166,35,0.4); }
+
+  /* INFO BOXES */
+  .info-box { border-radius: 10px; padding: 14px 16px; margin-bottom: 14px; font-size: 0.83rem; line-height: 1.5; }
+  .info-box.warning { background: rgba(245,166,35,0.1); border: 1px solid rgba(245,166,35,0.3); color: var(--accent2); }
+  .info-box.info { background: rgba(91,141,238,0.1); border: 1px solid rgba(91,141,238,0.3); color: var(--blue); }
+  .info-box.success { background: rgba(62,207,142,0.1); border: 1px solid rgba(62,207,142,0.3); color: var(--green); }
+  .info-box.danger { background: rgba(224,82,82,0.1); border: 1px solid rgba(224,82,82,0.3); color: var(--red); }
+  .info-box strong { font-weight: 700; }
+
+  /* DIVIDER */
+  .divider { height: 1px; background: var(--border); margin: 24px 0; }
+
+  /* SCENARIO DATA (hidden) */
+  .scenario-content { display: none; }
+  .scenario-content.active { display: block; }
+
+  /* RESPONSIVE */
+  @media (max-width: 700px) {
+    .grid-2, .grid-3 { grid-template-columns: 1fr; }
+    .panel { padding: 16px; }
+    .tabs { padding: 10px 12px 0; overflow-x: auto; }
+    .header { padding: 18px 16px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>🚲 <span>Tortilla & Cheesecake</span> — Plan de Negocio Innsbruck</h1>
+  <p>Venta ambulante en bici · Como autónomo (Einzelunternehmer) en Austria · Versión sin frigorífico propio · Bici en alquiler</p>
+</div>
+
+<div class="tabs">
+  <div class="tab active" onclick="switchTab('checklist')">📋 Checklist legal</div>
+  <div class="tab" onclick="switchTab('capacidad')">🧺 Capacidad & Remesas</div>
+  <div class="tab" onclick="switchTab('escenarios')">📊 Escenarios financieros</div>
+  <div class="tab" onclick="switchTab('costes')">💰 Estructura de costes</div>
+</div>
+
+<!-- ==================== PANEL 1: CHECKLIST ==================== -->
+<div class="panel active" id="panel-checklist">
+
+  <div class="progress-wrap">
+    <div style="flex:1">
+      <div style="font-size:0.85rem; font-weight:600; margin-bottom:6px;">Progreso de tramitación</div>
+      <div class="progress-bar-bg"><div class="progress-bar-fill" id="progress-fill" style="width:0%"></div></div>
+    </div>
+    <div class="progress-label">Pasos completados</div>
+    <div class="progress-count"><span id="done-count">0</span>/<span id="total-count">0</span></div>
+  </div>
+
+  <div class="section-title">Pasos obligatorios y recomendados — haz clic para marcar como completado</div>
+
+  <div class="checklist" id="checklist">
+
+    <div class="check-item" onclick="toggleCheck(this)">
+      <div class="check-box"></div>
+      <div class="check-content">
+        <div class="check-title">1. Consulta gratuita en la WKO Gründerservice</div>
+        <div class="check-de">WKO Gründerservice — Servicio de asesoramiento a fundadores (Cámara de Comercio Austria)</div>
+        <div class="check-desc">Primera visita gratuita. Te ayudan a definir exactamente qué Gewerbe (licencia) necesitas, si aplica la NeuFöG (exención primer año) y cómo estructurar el alta. WKO Tirol: 05 90 905 — wko.at/tirol</div>
+      </div>
+      <div class="check-tag tag-recomendado">Recomendado primero</div>
+    </div>
+
+    <div class="check-item" onclick="toggleCheck(this)">
+      <div class="check-box"></div>
+      <div class="check-content">
+        <div class="check-title">2. Alta del Gewerbe (licencia de actividad comercial)</div>
+        <div class="check-de">Gewerbeanmeldung — Alta del Gewerbe (licencia comercial/empresarial)</div>
+        <div class="check-desc">Online en GISA (Gewerbeinformationssystem Austria / Sistema de información de actividades comerciales) o en el Magistrat Innsbruck. La licencia que necesitas: <strong>"Handelsgewerbe"</strong> (comercio minorista de alimentos). Si produces tú mismo: también "Nahrungs- und Genussmittelgewerbe" (elaboración de alimentos). El Handelsgewerbe es gratuito y sin examen de capacitación (freies Gewerbe / actividad libre).</div>
+      </div>
+      <div class="check-tag tag-obligatorio">Obligatorio</div>
+    </div>
+
+    <div class="check-item" onclick="toggleCheck(this)">
+      <div class="check-box"></div>
+      <div class="check-content">
+        <div class="check-title">3. Solicitar la NeuFöG antes del alta</div>
+        <div class="check-de">Neugründungsförderungsgesetz (NeuFöG) — Ley de fomento a nuevas empresas (exención de tasas primer año)</div>
+        <div class="check-desc">Exención de la Grundumlage (cuota anual WKO) y de tasas administrativas durante el primer año. La confirmación es gratuita en la WKO. Tienes que solicitarla ANTES de registrar el Gewerbe. Ahorro: ~85–150 €.</div>
+      </div>
+      <div class="check-tag tag-once">Una sola vez</div>
+    </div>
+
+    <div class="check-item" onclick="toggleCheck(this)">
+      <div class="check-box"></div>
+      <div class="check-content">
+        <div class="check-title">4. Alta en el Finanzamt (Hacienda austriaca)</div>
+        <div class="check-de">Finanzamt — Agencia tributaria / Hacienda · Formular Verf24 — Formulario de inicio de actividad</div>
+        <div class="check-desc">Tras el alta del Gewerbe, Hacienda te contacta automáticamente. Rellenas el formulario Verf24 en FinanzOnline (portal tributario digital). Recibes tu Steuernummer (número de identificación fiscal). Con facturación &lt;55.000 €/año aplica la Kleinunternehmerregelung (régimen de pequeña empresa: sin IVA en facturas).</div>
+      </div>
+      <div class="check-tag tag-obligatorio">Obligatorio</div>
+    </div>
+
+    <div class="check-item" onclick="toggleCheck(this)">
+      <div class="check-box"></div>
+      <div class="check-content">
+        <div class="check-title">5. Alta en la SVS (Seguridad Social de autónomos)</div>
+        <div class="check-de">SVS — Sozialversicherung der Selbständigen (Seguridad Social de autónomos)</div>
+        <div class="check-desc">Obligatorio si ingresos netos superan 6.613,20 €/año (2026). En los primeros 3 años se paga sobre base mínima (~551 €/mes). Si ya cotizas a SVS por otra actividad, este negocio puede quedar cubierto bajo la misma base. Consultar si aplica la Kleinunternehmerbefreiung (exención para pequeños empresarios).</div>
+      </div>
+      <div class="check-tag tag-obligatorio">Obligatorio</div>
+    </div>
+
+    <div class="check-item" onclick="toggleCheck(this)">
+      <div class="check-box"></div>
+      <div class="check-content">
+        <div class="check-title">6. Notificación como operador alimentario (LMSVG)</div>
+        <div class="check-de">Lebensmittelsicherheits- und Verbraucherschutzgesetz (LMSVG) — Ley de seguridad alimentaria y protección del consumidor</div>
+        <div class="check-desc">Notificar la actividad como Lebensmittelunternehmer (operador alimentario) ante la Bezirksverwaltungsbehörde (autoridad administrativa de distrito) de Innsbruck. Es una notificación, no requiere aprobación previa. Regula quién tiene un negocio de alimentos en el distrito.</div>
+      </div>
+      <div class="check-tag tag-obligatorio">Obligatorio</div>
+    </div>
+
+    <div class="check-item" onclick="toggleCheck(this)">
+      <div class="check-box"></div>
+      <div class="check-content">
+        <div class="check-title">7. Formación obligatoria en higiene alimentaria</div>
+        <div class="check-de">Lebensmittelhygieneschulung — Formación en higiene alimentaria (obligatoria para manipuladores)</div>
+        <div class="check-desc">Obligatoria para quienes manipulan alimentos perecederos. La organiza la WKO / Lebensmittelakademie (Academia Alimentaria). Duración: aprox. 1 día completo. Coste: ~80–120 €. Se obtiene un certificado que debes llevar contigo al operar. Si ya tienes formación equivalente (hostelería, etc.) puedes estar exento.</div>
+      </div>
+      <div class="check-tag tag-obligatorio">Obligatorio</div>
+    </div>
+
+    <div class="check-item" onclick="toggleCheck(this)">
+      <div class="check-box"></div>
+      <div class="check-content">
+        <div class="check-title">8. Permiso de mercado o vía pública en Innsbruck</div>
+        <div class="check-de">Standplatzbewilligung / Sondernutzungsgenehmigung — Permiso de plaza de mercado / Permiso de uso especial de vía pública</div>
+        <div class="check-desc">Dos opciones: (A) Solicitar plaza en los mercados regulados de Innsbruck (Marktplatz, Markthalle) — más fácil y con estructura ya montada. (B) Solicitar permiso de Sondernutzung (uso especial de espacio público) para venta deambulante. Autoridad competente: Referat Lebensmittelaufsicht – Marktwesen, Markthalle, Herzog-Siegmund-Ufer 1-3, 1.Stock. Tel: 0512/5360-4540. Horario: lun–vie 8–12h.</div>
+      </div>
+      <div class="check-tag tag-obligatorio">Obligatorio</div>
+    </div>
+
+    <div class="check-item" onclick="toggleCheck(this)">
+      <div class="check-box"></div>
+      <div class="check-content">
+        <div class="check-title">9. Alquiler de la cargo bike (bici de carga)</div>
+        <div class="check-de">Lastenrad mieten — Alquilar bici de carga · Lastenrad Kooperation Innsbruck — Cooperativa de bicis de carga Innsbruck</div>
+        <div class="check-desc">En Innsbruck existe la Lastenrad Kooperation Innsbruck (lastenrad-innsbruck.at) con préstamo gratuito (se pide donación). Para uso comercial regular, busca alquiler comercial con Stadtrad Innsbruck o tiendas especializadas (Veloflott, Crazy Bikez). Asegúrate de que el contrato de alquiler permite uso comercial/venta.</div>
+      </div>
+      <div class="check-tag tag-obligatorio">Obligatorio</div>
+    </div>
+
+    <div class="check-item" onclick="toggleCheck(this)">
+      <div class="check-box"></div>
+      <div class="check-content">
+        <div class="check-title">10. Llevar siempre encima estos documentos al operar</div>
+        <div class="check-de">Mitführpflicht — Obligación de llevar documentación consigo durante la actividad</div>
+        <div class="check-desc">Al operar debes tener contigo: (1) Gewerbeschein original o GISA-Auszug (extracto del registro de actividades), (2) certificado de formación en higiene, (3) permiso de Sondernutzung o documento de la plaza de mercado, (4) DNI/Pasaporte. Los inspectores del Marktamt pueden pedirlos en cualquier momento.</div>
+      </div>
+      <div class="check-tag tag-obligatorio">Obligatorio</div>
+    </div>
+
+    <div class="check-item" onclick="toggleCheck(this)">
+      <div class="check-box"></div>
+      <div class="check-content">
+        <div class="check-title">11. Registrierkassenpflicht (obligación de caja registradora)</div>
+        <div class="check-de">Registrierkassenpflicht — Obligación legal de usar caja registradora fiscal (a partir de 15.000 € facturación en efectivo)</div>
+        <div class="check-desc">En Austria, si superas 15.000 €/año en cobros en efectivo Y 7.500 €/año de facturación total, necesitas caja registradora homologada. Por debajo de esos umbrales (arranque), basta con un Kassenzettel (recibo manual numerado). Una app de TPV básica (SumUp, iZettle) + recibos manuales es suficiente al inicio.</div>
+      </div>
+      <div class="check-tag tag-recomendado">Vigilar umbral</div>
+    </div>
+
+    <div class="check-item" onclick="toggleCheck(this)">
+      <div class="check-box"></div>
+      <div class="check-content">
+        <div class="check-title">12. Seguro de responsabilidad civil (opcional pero muy recomendado)</div>
+        <div class="check-de">Betriebshaftpflichtversicherung — Seguro de responsabilidad civil empresarial</div>
+        <div class="check-desc">No es legalmente obligatorio pero cubre incidentes con clientes (intoxicaciones, accidentes). Coste aproximado para microempresa alimentaria: 150–300 €/año. Consulta con UNIQA o Allianz Austria. Si ya tienes póliza de autónomo para tu actividad de marketing, consulta si cubre actividades adicionales.</div>
+      </div>
+      <div class="check-tag tag-recomendado">Muy recomendado</div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ==================== PANEL 2: CAPACIDAD ==================== -->
+<div class="panel" id="panel-capacidad">
+
+  <div class="section-title">¿Qué cabe en una cargo bike? — Sin frigorífico, con caja isotérmica</div>
+
+  <div class="info-box info">
+    <strong>Supuesto base:</strong> Cargo bike con caja frontal estándar (~80×50×40 cm, ~160 litros útiles). Sin refrigeración eléctrica: usamos cajas isotérmicas con acumuladores de frío (hielo seco o geles). La tortilla viaja en contenedores herméticos apilables; el cheesecake en bandejas con tapa. Tiempo máximo seguro sin frío activo: <strong>3–4 horas</strong> con acumuladores de gel frozen a -18°C.
+  </div>
+
+  <div class="capacity-box">
+    <div class="section-title" style="font-size:0.9rem">Carga por remesa (caja de 160L con isoterma)</div>
+    <div class="grid-2" style="margin-bottom:16px">
+      <div class="card orange">
+        <div class="card-title">🥚 Tortillas de patata (porciones)</div>
+        <div class="card-value">~30–40</div>
+        <div class="card-sub">Raciones de ~180g en tupper apilable · 3–4 tortillas enteras cortadas</div>
+      </div>
+      <div class="card yellow">
+        <div class="card-title">🍰 Cheesecake (porciones)</div>
+        <div class="card-value">~20–30</div>
+        <div class="card-sub">Porciones triangulares en bandeja con tapa · 2–3 tartas enteras en porciones</div>
+      </div>
+    </div>
+    <div class="info-box warning">
+      <strong>Total remesa mixta realista:</strong> ~25 raciones de tortilla + ~20 de cheesecake = <strong>45 unidades por salida</strong>. El espacio lo comparte la isoterma, los acumuladores de frío, el packaging y un pequeño cajón para dinero/utensilios.
+    </div>
+    <div class="section-title" style="font-size:0.9rem; margin-top:18px">Visualización de la carga (cada cuadrado = 1 ración)</div>
+    <div style="font-size:0.75rem; color:var(--muted); margin-bottom:8px;">🟧 Tortilla &nbsp;&nbsp; 🟨 Cheesecake</div>
+    <div class="bike-visual" id="bike-visual"></div>
+  </div>
+
+  <div class="section-title">Logística de remesas — ¿Cuánto tarda la reposición?</div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Concepto</th>
+          <th>Tiempo estimado</th>
+          <th>Notas</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td class="td-bold">Ir a recoger producto (si cocina externa)</td><td class="td-neutral">20–30 min</td><td>Si el proveedor está a &lt;3 km en bici</td></tr>
+        <tr><td class="td-bold">Preparar y empaquetar la carga</td><td class="td-neutral">15–20 min</td><td>Porcionar, colocar en contenedores, carga isoterma</td></tr>
+        <tr><td class="td-bold">Desplazamiento al punto de venta</td><td class="td-neutral">5–15 min</td><td>Dentro de Innsbruck en bici</td></tr>
+        <tr><td class="td-bold">Montar el puesto</td><td class="td-neutral">5–10 min</td><td>Carteles, packaging, TPV</td></tr>
+        <tr><td class="td-bold td-sub" colspan="3">TOTAL entre remesas (sin producción propia)</td></tr>
+        <tr><td class="td-bold" style="color:var(--accent2)">Tiempo muerto entre remesas</td><td class="td-neutral">45–75 min</td><td>Si produces externamente o compras hecho</td></tr>
+        <tr><td class="td-bold">Si produces tú mismo en casa</td><td class="td-negative">+2–3 horas</td><td>Tortilla (1h) + Cheesecake (4h prep+horno, pero se puede hacer de noche)</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="info-box success">
+    <strong>Estrategia óptima:</strong> Prepara la noche anterior 2 tortillas enteras + 1 cheesecake. Mañana cortas, empaquetas en frío y sales. Con 45 unidades por remesa y precios medios, una sola salida de 2–3 horas puede generar 180–270 €. Si se agota, una segunda remesa del mismo día es viable si tienes producto preparado.
+  </div>
+
+  <div class="info-box warning">
+    <strong>⚠️ Regla crítica de seguridad alimentaria:</strong> La tortilla de patata y el cheesecake son alimentos de alto riesgo (huevo, lácteos). Sin refrigeración eléctrica, deben mantenerse por debajo de 8°C. Con acumuladores de gel congelados a -18°C, tienes una ventana segura de <strong>3–4 horas máximo</strong> en días cálidos. Planifica remesas cortas y frecuentes en verano.
+  </div>
+</div>
+
+<!-- ==================== PANEL 3: ESCENARIOS ==================== -->
+<div class="panel" id="panel-escenarios">
+
+  <div class="section-title">Escenarios financieros — mensual (temporada activa: mayo–octubre)</div>
+
+  <div class="scenario-tabs">
+    <div class="stab bajista active" onclick="switchScenario('bajista')">📉 Bajista<br><small>Días difíciles</small></div>
+    <div class="stab medio" onclick="switchScenario('medio')">📊 Medio<br><small>Operación normal</small></div>
+    <div class="stab alcista" onclick="switchScenario('alcista')">📈 Alcista<br><small>Temporada alta</small></div>
+  </div>
+
+  <!-- BAJISTA -->
+  <div class="scenario-content active" id="sc-bajista">
+    <div class="info-box danger"><strong>Escenario bajista:</strong> Mal tiempo frecuente, pocas horas de venta, arranque sin clientela fija. 3 días/semana, 1 remesa/día, vendes solo el 50% del stock.</div>
+    <div class="grid-3" style="margin-bottom:20px">
+      <div class="card orange"><div class="card-title">Días de venta/mes</div><div class="card-value">12</div><div class="card-sub">3 días/semana</div></div>
+      <div class="card orange"><div class="card-title">Unidades vendidas/día</div><div class="card-value">22</div><div class="card-sub">~50% de 45 unidades</div></div>
+      <div class="card orange"><div class="card-title">Precio medio/ración</div><div class="card-value">4,50 €</div><div class="card-sub">Tortilla 4€, Cheesecake 5€</div></div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Concepto</th><th>Cálculo</th><th>Importe</th></tr></thead>
+        <tbody>
+          <tr><td class="td-bold">Ingresos brutos</td><td>12 días × 22 uds × 4,50 €</td><td class="td-positive">+ 1.188 €</td></tr>
+          <tr><td colspan="3" style="color:var(--muted);font-size:0.75rem;padding:6px 14px">— COSTES VARIABLES —</td></tr>
+          <tr><td>Ingredientes tortilla (ración ~0,80€)</td><td>12 × 11 uds × 0,80€</td><td class="td-negative">− 105 €</td></tr>
+          <tr><td>Ingredientes cheesecake (ración ~1,00€)</td><td>12 × 11 uds × 1,00€</td><td class="td-negative">− 132 €</td></tr>
+          <tr><td>Packaging (vasos, servilletas, etc.)</td><td>12 días × 1,50€</td><td class="td-negative">− 18 €</td></tr>
+          <tr><td>Merma / producto no vendido</td><td>~50% del stock</td><td class="td-negative">− 60 €</td></tr>
+          <tr><td colspan="3" style="color:var(--muted);font-size:0.75rem;padding:6px 14px">— COSTES FIJOS MENSUALES —</td></tr>
+          <tr><td>Alquiler cargo bike (Lastenrad)</td><td>~15€/día × 12 días</td><td class="td-negative">− 180 €</td></tr>
+          <tr><td>SVS (Seguridad Social)</td><td>Base mínima mensual</td><td class="td-negative">− 161 €</td></tr>
+          <tr><td>WKO Grundumlage prorrateada</td><td>~100€/12</td><td class="td-negative">− 8 €</td></tr>
+          <tr><td>Permiso mercado / Sondernutzung</td><td>Estimación mensual</td><td class="td-negative">− 80 €</td></tr>
+          <tr><td>Acumuladores frío / hielo</td><td>12 días × 1€</td><td class="td-negative">− 12 €</td></tr>
+          <tr><td class="td-bold">TOTAL COSTES</td><td></td><td class="td-negative td-bold">− 756 €</td></tr>
+          <tr style="background:rgba(224,82,82,0.08)"><td class="td-bold">BENEFICIO NETO (antes de IRPF)</td><td></td><td class="td-negative td-bold" style="font-size:1.1rem">+ 432 €</td></tr>
+          <tr><td class="td-sub">Ingresos necesarios para cubrir costes</td><td>Break-even</td><td class="td-neutral">756 € = 168 uds/mes</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="info-box danger"><strong>Conclusión bajista:</strong> Con 432 €/mes netos, no es suficiente para vivir de esto. Pero como actividad extra complementando el freelance de marketing, sí es rentable. Cubre con creces los costes fijos.</div>
+  </div>
+
+  <!-- MEDIO -->
+  <div class="scenario-content" id="sc-medio">
+    <div class="info-box warning"><strong>Escenario medio:</strong> Operación normal en temporada. 4 días/semana, 1 remesa/día, vendes el 75–80% del stock. Clientela habitual en formación.</div>
+    <div class="grid-3" style="margin-bottom:20px">
+      <div class="card yellow"><div class="card-title">Días de venta/mes</div><div class="card-value">17</div><div class="card-sub">4 días/semana</div></div>
+      <div class="card yellow"><div class="card-title">Unidades vendidas/día</div><div class="card-value">35</div><div class="card-sub">~78% de 45 unidades</div></div>
+      <div class="card yellow"><div class="card-title">Precio medio/ración</div><div class="card-value">5,00 €</div><div class="card-sub">Tortilla 4,50€, Cheesecake 5,50€</div></div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Concepto</th><th>Cálculo</th><th>Importe</th></tr></thead>
+        <tbody>
+          <tr><td class="td-bold">Ingresos brutos</td><td>17 días × 35 uds × 5,00 €</td><td class="td-positive">+ 2.975 €</td></tr>
+          <tr><td colspan="3" style="color:var(--muted);font-size:0.75rem;padding:6px 14px">— COSTES VARIABLES —</td></tr>
+          <tr><td>Ingredientes tortilla</td><td>17 × 18 uds × 0,80€</td><td class="td-negative">− 245 €</td></tr>
+          <tr><td>Ingredientes cheesecake</td><td>17 × 17 uds × 1,00€</td><td class="td-negative">− 289 €</td></tr>
+          <tr><td>Packaging</td><td>17 días × 2€</td><td class="td-negative">− 34 €</td></tr>
+          <tr><td>Merma / producto no vendido</td><td>~22% del stock</td><td class="td-negative">− 55 €</td></tr>
+          <tr><td colspan="3" style="color:var(--muted);font-size:0.75rem;padding:6px 14px">— COSTES FIJOS MENSUALES —</td></tr>
+          <tr><td>Alquiler cargo bike</td><td>~15€/día × 17 días</td><td class="td-negative">− 255 €</td></tr>
+          <tr><td>SVS (Seguridad Social)</td><td>Base mínima mensual</td><td class="td-negative">− 161 €</td></tr>
+          <tr><td>WKO Grundumlage prorrateada</td><td></td><td class="td-negative">− 8 €</td></tr>
+          <tr><td>Permiso mercado / Sondernutzung</td><td></td><td class="td-negative">− 80 €</td></tr>
+          <tr><td>Acumuladores frío / hielo</td><td>17 días × 1€</td><td class="td-negative">− 17 €</td></tr>
+          <tr><td class="td-bold">TOTAL COSTES</td><td></td><td class="td-negative td-bold">− 1.144 €</td></tr>
+          <tr style="background:rgba(245,166,35,0.08)"><td class="td-bold">BENEFICIO NETO (antes de IRPF)</td><td></td><td class="td-neutral td-bold" style="font-size:1.1rem">+ 1.831 €</td></tr>
+          <tr><td class="td-sub">Break-even diario</td><td>Cubrir costes en</td><td class="td-neutral">~33 uds/día (7 días de venta)</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="info-box warning"><strong>Conclusión media:</strong> ~1.831 €/mes netos es un ingreso complementario muy sólido. Sumado al freelance de marketing, da una base económica fuerte en Innsbruck. Es el escenario más realista a partir del segundo mes de operación.</div>
+  </div>
+
+  <!-- ALCISTA -->
+  <div class="scenario-content" id="sc-alcista">
+    <div class="info-box success"><strong>Escenario alcista:</strong> Temporada alta (julio-agosto), eventos en Innsbruck, ubicación premium (Altstadt, zonas turísticas), clientela fija. 5 días/semana, algunas jornadas con 2 remesas.</div>
+    <div class="grid-3" style="margin-bottom:20px">
+      <div class="card green"><div class="card-title">Días de venta/mes</div><div class="card-value">22</div><div class="card-sub">5 días/semana</div></div>
+      <div class="card green"><div class="card-title">Unidades vendidas/día</div><div class="card-value">60</div><div class="card-sub">1,3 remesas/día (algunos días 2)</div></div>
+      <div class="card green"><div class="card-title">Precio medio/ración</div><div class="card-value">5,50 €</div><div class="card-sub">Tortilla 5€, Cheesecake 6€</div></div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Concepto</th><th>Cálculo</th><th>Importe</th></tr></thead>
+        <tbody>
+          <tr><td class="td-bold">Ingresos brutos</td><td>22 días × 60 uds × 5,50 €</td><td class="td-positive">+ 7.260 €</td></tr>
+          <tr><td colspan="3" style="color:var(--muted);font-size:0.75rem;padding:6px 14px">— COSTES VARIABLES —</td></tr>
+          <tr><td>Ingredientes tortilla</td><td>22 × 30 uds × 0,80€</td><td class="td-negative">− 528 €</td></tr>
+          <tr><td>Ingredientes cheesecake</td><td>22 × 30 uds × 1,00€</td><td class="td-negative">− 660 €</td></tr>
+          <tr><td>Packaging</td><td>22 días × 3€</td><td class="td-negative">− 66 €</td></tr>
+          <tr><td>Merma</td><td>~10% (baja con experiencia)</td><td class="td-negative">− 72 €</td></tr>
+          <tr><td colspan="3" style="color:var(--muted);font-size:0.75rem;padding:6px 14px">— COSTES FIJOS MENSUALES —</td></tr>
+          <tr><td>Alquiler cargo bike</td><td>~15€/día × 22 días</td><td class="td-negative">− 330 €</td></tr>
+          <tr><td>SVS (Seguridad Social)</td><td>Base mínima mensual</td><td class="td-negative">− 161 €</td></tr>
+          <tr><td>WKO Grundumlage prorrateada</td><td></td><td class="td-negative">− 8 €</td></tr>
+          <tr><td>Permiso mercado / Sondernutzung</td><td></td><td class="td-negative">− 80 €</td></tr>
+          <tr><td>Acumuladores frío / hielo</td><td>22 días × 1,50€</td><td class="td-negative">− 33 €</td></tr>
+          <tr><td class="td-bold">TOTAL COSTES</td><td></td><td class="td-negative td-bold">− 1.938 €</td></tr>
+          <tr style="background:rgba(62,207,142,0.08)"><td class="td-bold">BENEFICIO NETO (antes de IRPF)</td><td></td><td class="td-positive td-bold" style="font-size:1.1rem">+ 5.322 €</td></tr>
+          <tr><td class="td-sub">Tributación Einkommensteuer si supera 11.693€/año</td><td>~7.290€ anuales a este ritmo</td><td class="td-neutral">Tramo hasta ~18.000€: 20%</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="info-box success"><strong>Conclusión alcista:</strong> En julio-agosto con buena ubicación, este negocio puede generar más que muchos empleos a tiempo parcial. Muy realista si consolidas puntos calientes turísticos (Altstadt, Innpromenade, eventos universitarios). Ojo: en este escenario ya conviene pensar en comprar la bici en vez de alquilarla.</div>
+  </div>
+
+</div>
+
+<!-- ==================== PANEL 4: COSTES ==================== -->
+<div class="panel" id="panel-costes">
+  <div class="section-title">Inversión de arranque — Sin frigorífico propio, con bici de alquiler</div>
+
+  <div class="grid-2" style="margin-bottom:20px">
+    <div class="card green">
+      <div class="card-title">Inversión inicial total estimada</div>
+      <div class="card-value">300–600 €</div>
+      <div class="card-sub">Sin bici propia, sin frigorífico — el mínimo absoluto para arrancar</div>
+    </div>
+    <div class="card blue">
+      <div class="card-title">Break-even mensual (punto de equilibrio)</div>
+      <div class="card-value">~500–760 €</div>
+      <div class="card-sub">Costes fijos mínimos mensuales a cubrir antes de ganar</div>
+    </div>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Concepto</th><th>Tipo</th><th>Coste</th><th>Frecuencia</th></tr></thead>
+      <tbody>
+        <tr><td class="td-bold">Alquiler cargo bike</td><td>Variable</td><td>~15–20 €/día</td><td>Por día de venta</td></tr>
+        <tr><td class="td-bold">Caja isotérmica con tapa</td><td>Única vez</td><td>40–80 €</td><td>Inversión inicial</td></tr>
+        <tr><td class="td-bold">Acumuladores de gel frío (×8)</td><td>Única vez</td><td>20–40 €</td><td>Inversión inicial</td></tr>
+        <tr><td class="td-bold">Contenedores / tupper herméticos</td><td>Única vez</td><td>30–50 €</td><td>Inversión inicial</td></tr>
+        <tr><td class="td-bold">Bandejas y packaging desechable (500 uds)</td><td>Consumible</td><td>50–80 €</td><td>~1–2 meses</td></tr>
+        <tr><td class="td-bold">Cartel / branding básico</td><td>Única vez</td><td>30–60 €</td><td>Inversión inicial</td></tr>
+        <tr><td class="td-bold">Lector de tarjetas (SumUp Air)</td><td>Única vez</td><td>~39 €</td><td>Inversión inicial</td></tr>
+        <tr><td class="td-bold">Curso higiene alimentaria</td><td>Única vez</td><td>80–120 €</td><td>Una vez</td></tr>
+        <tr><td class="td-bold">SVS mensual (Seguridad Social)</td><td>Fijo</td><td>~161 €/mes</td><td>Mensual</td></tr>
+        <tr><td class="td-bold">WKO Grundumlage (año 1 exenta con NeuFöG)</td><td>Fijo</td><td>0 € año 1</td><td>Anual</td></tr>
+        <tr><td class="td-bold">Permiso mercado / Sondernutzung</td><td>Fijo</td><td>~80–150 €/mes</td><td>Mensual</td></tr>
+        <tr><td class="td-bold" style="color:var(--green)">TOTAL ARRANQUE (sin stock)</td><td></td><td class="td-positive td-bold">250–480 €</td><td>Una sola vez</td></tr>
+        <tr><td class="td-bold" style="color:var(--accent2)">Primer mes completo (costes fijos)</td><td></td><td class="td-neutral td-bold">~500–760 €</td><td>Mensual</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="divider"></div>
+  <div class="section-title">Coste de producción por ración — producción propia</div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Producto</th><th>Ingredientes principales</th><th>Coste/ración</th><th>Precio venta sugerido</th><th>Margen bruto</th></tr></thead>
+      <tbody>
+        <tr>
+          <td class="td-bold">Tortilla de patata (180g)</td>
+          <td>Patata, huevo, aceite, sal · ~0,65–0,85€/ración</td>
+          <td class="td-neutral">~0,80 €</td>
+          <td class="td-positive">4,50–5,00 €</td>
+          <td class="td-positive">~82%</td>
+        </tr>
+        <tr>
+          <td class="td-bold">Cheesecake (porción 100g)</td>
+          <td>Queso crema, nata, galleta, huevo · ~0,90–1,10€/porción</td>
+          <td class="td-neutral">~1,00 €</td>
+          <td class="td-positive">5,00–6,00 €</td>
+          <td class="td-positive">~82%</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="info-box success">
+    <strong>Margen bruto de producto muy alto (~82%).</strong> El coste real del negocio no está en los ingredientes sino en el alquiler de la bici, la SVS y los permisos. Cada ración vendida deja ~3,70–4,50 € de contribución marginal.
+  </div>
+
+  <div class="info-box info">
+    <strong>Tip para reducir aún más costes:</strong> La <strong>Lastenrad Kooperation Innsbruck</strong> (lastenrad-innsbruck.at) ofrece préstamo gratuito de cargo bikes (donativo voluntario). Para uso comercial regular quizá no sea ético usarla intensivamente, pero sirve para testear el negocio las primeras semanas sin coste de alquiler.
+  </div>
+</div>
+
+<script>
+  // ---- TABS ----
+  function switchTab(name) {
+    document.querySelectorAll('.tab').forEach((t,i) => t.classList.remove('active'));
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    const tabs = ['checklist','capacidad','escenarios','costes'];
+    const idx = tabs.indexOf(name);
+    document.querySelectorAll('.tab')[idx].classList.add('active');
+    document.getElementById('panel-' + name).classList.add('active');
+  }
+
+  // ---- CHECKLIST ----
+  function toggleCheck(el) {
+    el.classList.toggle('done');
+    updateProgress();
+  }
+  function updateProgress() {
+    const items = document.querySelectorAll('.check-item');
+    const done = document.querySelectorAll('.check-item.done');
+    const total = items.length;
+    const doneCount = done.length;
+    document.getElementById('done-count').textContent = doneCount;
+    document.getElementById('total-count').textContent = total;
+    document.getElementById('progress-fill').style.width = (doneCount / total * 100) + '%';
+  }
+  updateProgress();
+
+  // ---- BIKE VISUAL ----
+  const bikeVisual = document.getElementById('bike-visual');
+  for (let i = 0; i < 25; i++) {
+    const u = document.createElement('div');
+    u.className = 'unit tort';
+    u.textContent = '🥚';
+    bikeVisual.appendChild(u);
+  }
+  for (let i = 0; i < 20; i++) {
+    const u = document.createElement('div');
+    u.className = 'unit cake';
+    u.textContent = '🍰';
+    bikeVisual.appendChild(u);
+  }
+
+  // ---- SCENARIOS ----
+  function switchScenario(name) {
+    document.querySelectorAll('.stab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.scenario-content').forEach(s => s.classList.remove('active'));
+    document.querySelector('.stab.' + name).classList.add('active');
+    document.getElementById('sc-' + name).classList.add('active');
+  }
+</script>
+</body>
+</html>
